@@ -1,0 +1,697 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GypWall Take-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: spec-sheet — a title-block input column on the left, the BOQ schedule on the right; stacks on phones */
+:root{
+  --bg:#EDEFEE; --surface:#FFFFFF; --sunk:#F5F6F5; --ink:#1A2226; --muted:#5B676C; --line:#D3D8D8;
+  --accent:#265A8C; --accent-soft:#E2EBF4; --waste:#B86E0B; --waste-soft:#FBEFDD; --ok:#2F7A4B; --warn:#A8461E;
+  --f-display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111618; --surface:#192024; --sunk:#151B1E; --ink:#E3E8E9; --muted:#95A2A7; --line:#2B353A;
+  --accent:#7FAEDD; --accent-soft:#1E2E3D; --waste:#E5A64A; --waste-soft:#33281A; --ok:#6FC08E; --warn:#E58A63; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111618; --surface:#192024; --sunk:#151B1E; --ink:#E3E8E9; --muted:#95A2A7; --line:#2B353A;
+  --accent:#7FAEDD; --accent-soft:#1E2E3D; --waste:#E5A64A; --waste-soft:#33281A; --ok:#6FC08E; --warn:#E58A63; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:26px;font-weight:700}
+h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.tabs button{font:600 14px var(--f-display);padding:9px 16px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--surface)}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.inputs{padding:16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:920px){.inputs{position:static}}
+.field{display:grid;grid-template-columns:1fr 110px 34px;align-items:center;gap:8px}
+.field label{color:var(--ink)}
+.field .u{color:var(--muted);font-size:12px}
+input[type=number],select{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%}
+input[type=number]{font-family:var(--f-mono);text-align:right}
+.field.derived input{background:transparent;border-style:dashed}
+.waste{background:var(--waste-soft);border:1px solid color-mix(in srgb,var(--waste) 40%,transparent);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px}
+.waste .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.waste .head b{font-family:var(--f-display);font-size:15px;color:var(--waste)}
+.waste .big{display:flex;align-items:center;gap:8px}
+.waste .big input{font-size:22px;padding:6px 10px;background:var(--surface);border-color:color-mix(in srgb,var(--waste) 50%,transparent);width:110px}
+.waste .big span{font:600 20px var(--f-mono);color:var(--waste)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12px var(--f-mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--waste);border-color:var(--waste);color:var(--surface)}
+.hint{color:var(--muted);font-size:12px;margin:0}
+hr.sep{border:0;border-top:1px solid var(--line);margin:2px 0}
+.sec-title{font:600 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.elev{width:100%;height:auto;display:block;background:var(--sunk);border:1px solid var(--line);border-radius:4px}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font:600 20px var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi.lead .v{color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+.toolbar .opts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.toolbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.btn{font:600 13px var(--f-body);padding:7px 12px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1080px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font:600 12px var(--f-body);color:var(--muted);background:var(--sunk);position:sticky;top:0;white-space:nowrap}
+th.r,td.r{text-align:right}
+tr.grp td{background:var(--sunk);font:600 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:10px}
+tr.off td{color:var(--muted)}
+tr.off td.q,tr.off td.money{opacity:.45}
+td.slot{white-space:nowrap;font-weight:500}
+td.slot small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+td.prod{min-width:230px}
+td.prod select{min-width:220px}
+td.prod small{display:block;color:var(--muted);font:11px var(--f-mono);margin-top:2px}
+td input[type=number]{padding:4px 6px}
+td.w input{width:64px}
+td.d input{width:60px}
+td.p input{width:86px}
+td.q{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+td.order{font:600 14px var(--f-mono);text-align:right;color:var(--accent)}
+td.money{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:500}
+td.unit{color:var(--muted);white-space:nowrap;font-size:12px}
+.w input.over{border-color:var(--waste);background:var(--waste-soft)}
+tfoot td{font-weight:600;border-bottom:0;background:var(--sunk)}
+.notes{padding:12px 16px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:4px}
+.notes p{margin:0;max-width:110ch}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.copybox{width:100%;height:120px;font:12px var(--f-mono);margin:0 14px 12px;max-width:calc(100% - 28px)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>GypWall Take-off</h1>
+      <p>คำนวณปริมาณวัสดุผนัง Gypwall ตามสูตรในฟอร์ม Take off rev.15 ใส่ขนาดผนัง เลือกสินค้า แล้วปรับเปอร์เซ็นต์เผื่อได้ตามต้องการ</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="ระบบผนัง">
+      <button role="tab" id="tab-single" data-sys="single">Single Frame</button>
+      <button role="tab" id="tab-twin" data-sys="twin">Twin Frame</button>
+      <button role="tab" id="tab-shaft" data-sys="shaft">Shaft Wall</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <aside class="panel inputs" aria-label="ข้อมูลผนัง">
+      <div class="sec-title">ขนาดผนัง</div>
+      <div class="field"><label for="in-H">ความสูงผนัง</label><input type="number" id="in-H" step="0.01" min="0"><span class="u">ม.</span></div>
+      <div class="field"><label for="in-L">ความยาวผนัง</label><input type="number" id="in-L" step="0.01" min="0"><span class="u">ม.</span></div>
+      <div class="field derived"><label for="in-A">พื้นที่ผนัง</label><input type="number" id="in-A" step="0.01" min="0"><span class="u">ตร.ม.</span></div>
+      <p class="hint">พิมพ์พื้นที่ได้โดยตรง ระบบจะคำนวณความยาวจากความสูงให้</p>
+      <hr class="sep">
+      <div class="sec-title">โครงเคร่า</div>
+      <div class="field"><label for="in-S">ระยะห่างโครงตั้ง</label><input type="number" id="in-S" step="1" min="1"><span class="u">มม.</span></div>
+      <div class="field" id="row-T"><label for="in-T">ความหนาผนัง</label><input type="number" id="in-T" step="1" min="0"><span class="u">มม.</span></div>
+      <div class="field" id="row-BR"><label for="in-BR">โครงค้ำแนวนอนทุก</label><input type="number" id="in-BR" step="1" min="0"><span class="u">มม.</span></div>
+      <div class="waste">
+        <div class="head"><b>เปอร์เซ็นต์เผื่อ</b><span class="hint">ใช้กับทุกรายการ</span></div>
+        <div class="big"><input type="number" id="in-E" step="0.5" min="0" max="100" aria-label="เปอร์เซ็นต์เผื่อ"><span>%</span></div>
+        <div class="chips" id="chips"></div>
+        <p class="hint">ถ้าต้องการเผื่อบางรายการไม่เท่ากัน ใส่ในช่อง "เผื่อ %" ของรายการนั้นในตาราง</p>
+      </div>
+      <hr class="sep">
+      <div class="sec-title">รูปด้านผนัง</div>
+      <svg class="elev" id="elev" viewBox="0 0 300 130" role="img" aria-label="รูปด้านผนังแสดงตำแหน่งโครงตั้ง"></svg>
+      <p class="hint" id="elev-cap"></p>
+    </aside>
+
+    <main class="main">
+      <div class="kpis">
+        <div class="kpi"><span class="k">พื้นที่ผนัง</span><span class="v" id="k-area"></span></div>
+        <div class="kpi lead"><span class="k">ราคารวม (บาท)</span><span class="v" id="k-total"></span></div>
+        <div class="kpi"><span class="k">ราคาต่อ ตร.ม.</span><span class="v" id="k-psqm"></span></div>
+        <div class="kpi"><span class="k">น้ำหนักต่อ ตร.ม.</span><span class="v" id="k-wsqm"></span></div>
+      </div>
+
+      <section class="panel">
+        <div class="toolbar">
+          <div class="opts">
+            <label for="opt-round"><input type="checkbox" id="opt-round"> คิดราคาจากจำนวนสั่งซื้อ (ปัดขึ้นเต็มหน่วย)</label>
+            <label for="opt-hide"><input type="checkbox" id="opt-hide"> ซ่อนรายการที่ไม่ใช้</label>
+          </div>
+          <div class="btns">
+            <button class="btn" id="btn-reset" type="button">คืนค่าเริ่มต้น</button>
+            <button class="btn primary" id="btn-copy" type="button">คัดลอกตาราง</button>
+          </div>
+        </div>
+        <textarea class="copybox" id="copybox" hidden readonly aria-label="ข้อความตารางสำหรับคัดลอก"></textarea>
+        <div class="tablewrap">
+          <table id="boq">
+            <thead><tr>
+              <th>รายการ</th><th>สินค้า</th><th class="r">เผื่อ %</th><th class="r">จำนวนตามสูตร</th><th class="r">สั่งซื้อ</th><th>หน่วย</th>
+              <th class="r">ต่อ ตร.ม.</th><th class="r">น้ำหนัก (กก.)</th><th class="r">ราคา/หน่วย</th><th class="r">ส่วนลด %</th><th class="r">รวม (บาท)</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+            <tfoot><tr>
+              <td colspan="7">รวมทั้งหมด</td><td class="money" id="f-weight"></td><td></td><td></td><td class="money" id="f-total"></td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <div class="notes">
+          <p>จำนวนตามสูตรปัดขึ้นทศนิยม 2 ตำแหน่งเหมือนในไฟล์ Excel ส่วนช่อง "สั่งซื้อ" ปัดขึ้นเป็นจำนวนเต็มสำหรับออกใบสั่ง</p>
+          <p>ราคาตั้งต้นมาจากแผ่น Data ในไฟล์ แก้ราคาต่อหน่วยในตารางได้ ค่าที่แก้จะจำไว้ในเบราว์เซอร์นี้</p>
+          <p>Shaft Wall: รางบน/ล่างคิดตามความยาวผนังของ Shaft Wall เอง (ในไฟล์ Excel ช่องนี้ดึงค่าจากชีต Twin Frame) สูตรสกรู ปูนฉาบ เทป และฉนวนบางรุ่นหารตามไฟล์ต้นฉบับ</p>
+          <p>ประมาณการเบื้องต้นสำหรับสินค้า Thai Gypsum Products เท่านั้น ปริมาณจริงควรถอดจากแบบก่อสร้าง</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="engine">
+/* ---------- Product data (from sheet "Data") ---------- */
+/* [row, cat, name, B(length/size), C(width), D(thick/length), kg/unit, price, sku] */
+const RAW = [
+ [4,'stud','C-Stud 49S50',3000,49,null,1.44,120,'520010010000001'],
+ [5,'stud','C-Stud 62S50',3000,62,null,1.6,135,'520010010000002'],
+ [6,'stud','C-Stud 74S50',3000,74,null,1.73,145,'520010010000003'],
+ [7,'stud','C-Stud 92S50',3000,92,null,1.95,160,'520010010000004'],
+ [9,'stud','I stud 70I70',3000,70,null,1.9,0,''],
+ [10,'stud','I stud 74I50',3000,74,null,2,215,''],
+ [11,'stud','Retaining channel',3000,43.7,15,0.43,185,'520080110000009'],
+ [13,'stud','C-H 25-63',3000,63,null,0,290.71,''],
+ [14,'stud','C-H 25-76',3000,76,null,0,307.65,''],
+ [15,'stud','C-H 25-92',3000,92,null,0,328.72,''],
+ [16,'stud','C-H 25-100',3000,100,null,0,338.24,''],
+ [17,'stud','C-H 25-125',3000,125,null,0,370.86,''],
+ [18,'stud','C-H 25-150',3000,150,null,0,402.85,''],
+ [21,'track','U-Track 51T50',3000,51,null,1.32,105,'520010020000001'],
+ [22,'track','U-Track 64T50',3000,64,null,1.47,120,'520010020000002'],
+ [23,'track','U-Track 76T50',3000,76,null,1.6,130,'520010020000003'],
+ [24,'track','U-Track 94T50',3000,94,null,1.82,145,'520010020000004'],
+ [25,'dc','51DC60',3000,51,null,2.13,355,''],
+ [26,'dc','64DC60',3000,64,null,2.32,360,''],
+ [27,'dc','76DC60',3000,76,null,2.49,385,''],
+ [28,'dc','94DC60',3000,94,null,2.74,405,''],
+ [30,'jtrack','70T50',3000,72,null,0,0,''],
+ [32,'jtrack','J 25-65',2700,65,null,0,184.24,''],
+ [33,'jtrack','J 25-78',2700,78,null,0,199.64,''],
+ [34,'jtrack','J 25-94',2700,94,null,0,218.4,''],
+ [35,'jtrack','J 25-102',2700,102,null,0,227.78,''],
+ [36,'jtrack','J 25-127',2700,127,null,0,256.97,''],
+ [37,'jtrack','J 25-153',2700,153,null,0,286.16,''],
+ [40,'board','RG 9mm 1200x2400',2400,1200,9,16.04,238,'100010020000005'],
+ [41,'board','RG 12mm 1200x2400',2400,1200,12,23.04,268,'100010020000044'],
+ [42,'board','RG 12.5mm 1200x2400',2400,1200,12.5,0,0,''],
+ [43,'board','RG 12.7mm 1220x2440',2440,1220,12.7,0,0,''],
+ [44,'board','RG 15mm 1200x2400',2400,1200,15,32,379,'100010020000070'],
+ [45,'board','RG 15.9mm 1220x2440',2440,1220,15.9,0,0,''],
+ [46,'board','RG 16mm 1200x2400',2400,1200,16,0,0,''],
+ [48,'board','DU 13mm 1200x2400',2400,1200,13,33.12,495,'100020021300001'],
+ [49,'board','All in wall 16mm 1200x2400',2400,1200,16,41.76,532,'100020021600001'],
+ [50,'board','All in wall MR 16mm 1200x2400',2400,1200,16,41.76,605,'100020021600004'],
+ [52,'board','Habito 12.5mm 1200x2400',2400,1200,12.5,34.6,804,'100170020000002'],
+ [54,'board','M2TECH 9mm 1200x2400',2400,1200,9,19,550,'100160020000009'],
+ [55,'board','M2TECH 12mm 1200x2400',2440,1220,12,24.53,680,'100160020000011'],
+ [57,'board','Glasroc H 12.5mm 1200x2400',2400,1200,12.5,30.24,765,'100180020000001'],
+ [58,'board','Glasroc X 12.5mm 1200x2400',2400,1200,12.5,30.82,835,''],
+ [59,'board','Glasroc X 9mm 1200x2400',2400,1200,9,22.22,780,''],
+ [61,'board','MR 9mm 1200x2400',2400,1200,9,19.87,352,'100040020000002'],
+ [62,'board','MR 12mm 1200x2400',2400,1200,12,25.52,395,'100040020000007'],
+ [63,'board','MR 15mm 1220x2440',2400,1200,15,32,390,'100040020000069'],
+ [64,'board','MR 15.9mm 1220x2440',2440,1220,15.9,0,523.375,''],
+ [66,'board','FS 12.5mm 1200x2400',2400,1200,12.5,0,429,''],
+ [67,'board','FS 12.7mm 1220x2440',2440,1220,12.7,29.25,436,'100020020000015'],
+ [68,'board','FS 13mm 1200x2400',2400,1200,13,29.25,446,'100020020000009'],
+ [69,'board','FS 15.9mm 1220x2440',2440,1220,15.9,36.92,546,'100020020000027'],
+ [70,'board','FS 16mm 1200x2400',2400,1200,16,36.92,500,'100020020000013'],
+ [71,'board','FSMR 16mm 1200x2400',2400,1200,16,36.92,650,''],
+ [73,'board','M2TECH UL 12.7mm 1220x2440',2440,1220,12.7,0,0,''],
+ [74,'board','M2TECH UL 15.9mm 1220x2440',2440,1220,15.9,0,0,''],
+ [76,'board','ThermaLine 59mm 1200x2400',2400,1200,59,22.2,1990,'100090020000004'],
+ [77,'board','ThermaLine 44mm 1200x2400',2400,1200,44,21.5,1490,'100090020000005'],
+ [78,'board','ThermaLine 29mm 1200x2400',2400,1200,29,20.9,1050,'100090020000006'],
+ [80,'board','ThermaLine MR 59mm 1200x2400',2400,1200,59,23.78,2290,'100090020000008'],
+ [81,'board','ThermaLine MR 29mm 1200x2400',2400,1200,29,22.48,1210,'100090020000007'],
+ [83,'board','Shaftliner 25.4mm 600x2400',2400,600,25.4,0,620,''],
+ [87,'strip','Shaftliner 25.4mm 51x2400',2400,51,25.4,0,220,''],
+ [88,'strip','Shaftliner 25.4mm 64x2400',2400,64,25.4,0,245,''],
+ [89,'strip','Shaftliner 25.4mm 76x2400',2400,76,25.4,0,280,''],
+ [90,'strip','Shaftliner 25.4mm 94x2400',2400,94,25.4,0,300,''],
+ [94,'strapdef','GFS1',2400,70,0.5,0.65,110,'520010030000004'],
+ [98,'strapjoint','GFS1',2400,70,0.5,0.65,110,'520010030000004'],
+ [102,'bolt','Expansion bolt 6mm',33,null,null,0.01,2,'520080070000001'],
+ [103,'bolt','Expansion bolt 6mm length 75mm',75,null,null,0,7,''],
+ [107,'screw','Drywall screw 25mm',25,null,null,1,95,'520080080000001'],
+ [108,'screw','Drywall screw 38mm',38,null,null,1,115,'520080080000002'],
+ [109,'screw','Drywall screw 45mm',45,null,null,1,115,'520080080000002'],
+ [110,'screw','Hartfix screw 25mm',25,null,null,0,550,'520080080000011'],
+ [111,'screw','Hartfix screw 38mm',38,null,null,0,600,'520080080000012'],
+ [115,'screw','Drywall screw 38mm',38,null,null,1,115,'520080080000002'],
+ [116,'screw','Drywall screw 45mm',45,null,null,1,115,'520080080000002'],
+ [117,'screw','Screw 75mm',75,null,null,1,115,'520080080000005'],
+ [118,'screw','Hartfix screw 38mm',38,null,null,0,600,'520080080000012'],
+ [119,'screw','Hartfix screw 45mm',45,null,null,0,680,'520080080000013'],
+ [123,'wafer','Wafer head screw 13mm',13,null,null,1,320,'520080080000004'],
+ [127,'joint','Gyproc Joint Filler/Finish',25,null,null,25,212,'410010010100001'],
+ [128,'joint','Gyproc Ultra Joint',4,null,null,4,470,'FGW131004B7'],
+ [131,'tape','Cotton tape',25,null,null,0.25,37,'520080140000001'],
+ [132,'tape','Fiba tape',25,null,null,0.29,100,'520080140000004'],
+ [133,'wptape','Weber BE14 Tape (10m.)',10,120,null,1,929,''],
+ [134,'tape','Fiber mesh 5I',20,null,null,0,31.5,'520080140000011'],
+ [137,'insul','Glass wool 24k',50,1200,15000,21.6,3270,''],
+ [138,'insul','Mineral wool 40k',50,600,1200,1.44,108,''],
+ [139,'insul','ISOVER Glass Wool 12 kg/m3 2Rolls/Pack 50x600x20000',50,1200,20000,14.4,1310,'Not yet in M3'],
+ [140,'insul','ISOVER Glass Wool 16 kg/m3 2Rolls/Pack 50x600x15000',50,1200,15000,14.4,1310,'Not yet in M3'],
+ [141,'insul','ISOVER Glass Wool 24 kg/m3 2Rolls/Pack 50x600x15000',50,1200,15000,21.6,1980,'710088260000009'],
+ [142,'insul','ISOVER Glass Wool 24 kg/m3 75x1200x10000',75,1200,10000,21.6,1810,'710088260000018'],
+ [143,'insul','ISOVER Glass Wool 32 kg/m3 2Rolls/Pack 50x600x10000',50,1200,10000,19.2,1650,'Not yet in M3'],
+ [144,'insul','ISOVER Glass Wool 40 kg/m3 2Rolls/Pack 50x600x10000',50,1200,10000,24,2250,'710088260000011'],
+ [145,'insul','ISOVER Glass Wool 40 kg/sq.m 50x1200x10000',50,1200,10000,24,2250,'710088260000010'],
+ [146,'insul','ISOVER Rockinsul Stonewool 40kg/m3 12Slabs/Pack 25x600x1200',25,7200,1200,8.64,700,'Not yet in M3'],
+ [147,'insul','ISOVER Rockinsul Stonewool 40kg/m3 6Slabs/Pack 50x600x1200',50,3600,1200,8.64,700,'710088299000001'],
+ [148,'insul','ISOVER Rockinsul Stonewool 40kg/m3 4Slabs/Pack 75x600x1200',75,2400,1200,8.64,700,'710088299000007'],
+ [149,'insul','ISOVER Rockinsul Stonewool 48kg/m3 12Slabs/Pack 25x600x1200',25,7200,1200,10.368,800,'Not yet in M3'],
+ [150,'insul','ISOVER Rockinsul Stonewool 48kg/m3 6Slabs/Pack 50x600x1200',50,3600,1200,10.368,800,'710088299000006'],
+ [151,'insul','ISOVER Rockinsul Stonewool 48kg/m3 4Slabs/Pack 75x600x1200',75,2400,1200,10.368,800,'710088299000005'],
+ [152,'insul','ISOVER Rockinsul Stonewool 60kg/m3 12Slabs/Pack 25x600x1200',25,7200,10000,12.96,900,'Not yet in M3'],
+ [153,'insul','ISOVER Rockinsul Stonewool 60kg/m3 6Slabs/Pack 50x600x1200',50,3600,1200,12.96,900,'710088299000002'],
+ [154,'insul','ISOVER Rockinsul Stonewool 60kg/m3 4Slabs/Pack 75x600x1200',75,2400,1200,12.96,900,'Not yet in M3'],
+ [155,'insul','ISOVER Rockinsul Stonewool 80kg/m3 12Slabs/Pack 25x600x1200',25,7200,10000,17.28,1080,'710088299000004'],
+ [156,'insul','ISOVER Rockinsul Stonewool 80kg/m3 6Slabs/Pack 50x600x1200',50,3600,1200,17.28,1080,'710088299000003'],
+ [157,'insul','ISOVER Rockinsul Stonewool 80kg/m3 4Slabs/Pack 75x600x1200',75,2400,1200,17.28,1080,'Not yet in M3'],
+ [160,'sealant','Normal sealant 600ml',600,null,null,0.6,400,''],
+ [161,'sealant','weber seal Acrylic GF (white)',280,null,null,0.28,100,'FG092003B11'],
+ [162,'sealant','weber seal PU',600,null,null,0.6,235,''],
+ [163,'sealant','weber seal MS',600,null,null,0.6,300,''],
+ [164,'sealant','Isover Protect Acrylic',600,null,null,0.6,450,''],
+ [165,'sealant','Fire sealant 600ml',600,null,null,0.6,600,''],
+ [166,'wp','Weber Dry Top (For MR)',null,null,null,23,1250,''],
+ [167,'wp','Weber Dry Top (For GlasRoc)',null,null,null,23,1250,''],
+ [168,'wp','Weber Dry 2Flex (For MR)',null,null,null,25,650,''],
+ [169,'wp','Weber Dry 2Flex (For GlasRoc)',null,null,null,25,650,''],
+ [170,'sealshaft','Normal sealant 600ml for Shaftwall',600,null,null,0.6,400,''],
+ [174,'brace','U-Track 51T50',3000,51,null,1.32,105,'520010020000001'],
+ [175,'brace','U-Track 64T50',3000,64,null,1.47,120,'520010020000002'],
+ [176,'brace','U-Track 76T50',3000,76,null,1.6,130,'520010020000003'],
+ [177,'brace','U-Track 94T50',3000,94,null,1.82,145,'520010020000004'],
+];
+const PROD = {};
+RAW.forEach(([row,cat,name,B,C,D,kg,price,sku])=>{PROD[row]={row,cat,name,B,C,D,kg:kg||0,price:price||0,sku:sku||''};});
+
+/* Excel ROUNDUP: away from zero, with 15-digit cleanup like Excel */
+function RU(x,d){ if(!isFinite(x)) return 0; const m=Math.pow(10,d); const v=Number((Math.abs(x)*m).toPrecision(15)); return Math.sign(x)*Math.ceil(v)/m; }
+
+/* per-box screw counts by row (single, twin, shaft) */
+const SCREW_BOX = {107:[700,700,700],108:[488,488,488],109:[400,488,488],110:[500,500,500],111:[500,500,500],
+  115:[488,488,488],116:[400,488,488],117:[300,300,300],118:[500,500,500],119:[500,500,500]};
+const INSUL_SHAFT_DIV6 = new Set([141,142,144,145,147,148,150,151,153,154,156]);
+const SYS_IDX = {single:0,twin:1,shaft:2};
+
+/* Quantity for one product, one system. P = {H,L,S,T,BR} (m, m, mm, mm, mm), e = waste fraction */
+function qty(row, sys, P, e){
+  const p = PROD[row]; if(!p) return 0;
+  const {H,L,S,T,BR} = P; const B = p.B; const k = 1+e;
+  const tw = sys==='twin', sh = sys==='shaft';
+  switch(p.cat){
+    case 'stud': {
+      const r = H*1000/B, n = L*1000/S;
+      if(r<=1) return RU(r*n*k,2);
+      return RU((r + RU(r,0)*600/B)*n*k,2);
+    }
+    case 'track': {
+      const base = RU(L*1000/B*k,2);
+      if(tw) return base*2 + RU((L*1000/S)*(H/1.2)*(T/B)*k,2);
+      return base;
+    }
+    case 'dc': { const base = RU(L*1000/B*k,2); return tw ? base*2 : base; }
+    case 'jtrack': return RU((L*1000/B)*k + H*1000/B,2);
+    case 'board': { const n = RU((H*L*1e6)/(B*p.C)*k,2); return sh ? n : n*2; }
+    case 'strip': { const n = RU(L*1000/B*k,2); return tw ? n*2 : n; }
+    case 'strapdef': return RU(L*1000/B*k,2)*2;
+    case 'strapjoint': return RU(RU(Math.abs(H*1000/2400-1),2)*(L*1000/B)*k,2)*2;
+    case 'bolt': { const n = RU((L*1000/600)/2*k,2); return tw ? n*2 : n; }
+    case 'screw': {
+      const per = SCREW_BOX[row][SYS_IDX[sys]];
+      const n = RU((H*L/2.88*(((1200/S)+1)*10+10))/per*k,2);
+      return sh ? n/2 : n*2;
+    }
+    case 'wafer': {
+      const pts = (RU(H/2.4,2)*4)+2, n = L*1000/S;
+      return tw ? RU(pts*n*2/694*k,2) : RU(pts*n/694*k,2);
+    }
+    case 'joint': {
+      let n;
+      if(row===128 && sys==='single') n = RU((0.8*(3.6/2.88)*H*L*2/B)*k,2);
+      else n = RU((0.375*H*L*2/B)*k,2);
+      return sh ? n/2 : n;
+    }
+    case 'tape': { const n = RU(1.25*H*L*2*k/B,2); return sh ? n/2 : n; }
+    case 'wptape': { const n = RU(L/B*2*k,2); return sh ? n/2 : n; }
+    case 'insul': {
+      const a = H*L*1e6/(p.C*p.D);
+      return (sh && INSUL_SHAFT_DIV6.has(row)) ? RU(a*k/6,2) : RU(a*k,2);
+    }
+    case 'sealant': return RU((L*4*25/B)*k,2);
+    case 'sealshaft': return RU(((L*4*25/B)+(H*4*25/B)+(((L*1000/S)+1)*2*H*25/B))*k,2);
+    case 'wp': {
+      const f = /GlasRoc/i.test(p.name) ? 0.3 : 1.8;
+      return RU(((f*L)/(p.kg/4))*(sh?1:2)*k,2);
+    }
+    case 'brace': {
+      if(!BR) return 0;
+      const v = tw ? (RU(L*1000/B,2)*2)*RU(H*1000/BR,1)*1.5*k
+                   : RU(L*1000/B,1)*RU(H*1000/BR,1)*1.5*k;
+      return isFinite(v) ? v : 0;
+    }
+  }
+  return 0;
+}
+
+/* ---------- Systems: BOQ slots ---------- */
+const R = (a,b)=>RAW.filter(r=>r[0]>=a&&r[0]<=b).map(r=>r[0]);
+const OPT = {
+  stud: R(4,11), studShaft: R(9,18), track: R(21,28), trackShaft: [...R(21,24),...R(30,37)], fix: [11],
+  board: R(40,83), strip: R(87,90), strapdef: [94], strapjoint: [98], bolt: R(102,103),
+  screwIn: R(107,111), screwOut: R(115,119), wafer: [123], joint: R(127,128), tape: R(131,134),
+  insul: R(137,157), sealant: R(160,165), sealantShaft: [...R(160,165),170], wp: R(166,169), brace: R(174,177)
+};
+const G = {frame:'โครงเคร่า', board:'แผ่นบอร์ด', fix:'อุปกรณ์ยึด', joint:'งานรอยต่อ', ins:'ฉนวนและซีลแลนท์', wet:'พื้นที่เปียก', brace:'โครงค้ำ'};
+function slot(id,group,th,en,opts,def){return {id,group,th,en,opts,def};}
+const SYSTEMS = {
+  single:{ name:'Single Frame', defaults:{H:3,L:4,S:600,T:100,BR:0,E:5}, slots:[
+    slot('stud1',G.frame,'โครงตั้ง ตัวที่ 1','1st stud',OPT.stud,4),
+    slot('stud2',G.frame,'โครงตั้ง ตัวที่ 2','2nd stud',OPT.stud,null),
+    slot('top',G.frame,'รางบน','Top track',OPT.track,21),
+    slot('bottom',G.frame,'รางล่าง','Bottom track',OPT.track,21),
+    slot('l1',G.board,'แผ่นชั้นที่ 1','1st layer',OPT.board,70),
+    slot('l2',G.board,'แผ่นชั้นที่ 2','2nd layer',OPT.board,null),
+    slot('l3',G.board,'แผ่นชั้นที่ 3','3rd layer',OPT.board,null),
+    slot('strip',G.board,'แผ่นเสริม','Board strip',OPT.strip,null),
+    slot('strapdef',G.fix,'แผ่นเหล็กยึด (Deflection)','Fixing strap',OPT.strapdef,null),
+    slot('strapjoint',G.fix,'แผ่นเหล็กรอยต่อ','Fixing strap (jointing)',OPT.strapjoint,98),
+    slot('boltS',G.fix,'พุกเหล็ก (ท้องพื้นบน)','Expansion bolt (soffit)',OPT.bolt,102),
+    slot('boltF',G.fix,'พุกเหล็ก (พื้น)','Expansion bolt (floor)',OPT.bolt,102),
+    slot('scrIn',G.fix,'สกรูยึดแผ่น (ชั้นใน)','Drywall screw (inner)',OPT.screwIn,107),
+    slot('scrOut',G.fix,'สกรูยึดแผ่น (ชั้นนอก)','Drywall screw (outer)',OPT.screwOut,null),
+    slot('wafer',G.fix,'สกรูหัวเวเฟอร์','Wafer head screw',OPT.wafer,123),
+    slot('joint',G.joint,'ปูนฉาบรอยต่อ','Jointing plaster',OPT.joint,127),
+    slot('tape',G.joint,'เทปปิดรอยต่อ','Tape',OPT.tape,131),
+    slot('insul',G.ins,'ฉนวน','Insulation',OPT.insul,null),
+    slot('seal',G.ins,'ซีลแลนท์','Sealant',OPT.sealant,null),
+    slot('wptape',G.wet,'เทปกันซึม','Waterproof tape',[133],null),
+    slot('wp',G.wet,'วัสดุกันซึม','Waterproof',OPT.wp,null),
+    slot('brace',G.brace,'โครงค้ำแนวนอน','Face bracing',OPT.brace,null),
+  ]},
+  twin:{ name:'Twin Frame', defaults:{H:3,L:100/3,S:600,T:180,BR:0,E:5}, slots:[
+    slot('stud1',G.frame,'โครงตั้ง ตัวที่ 1','1st stud',OPT.stud,4),
+    slot('stud2',G.frame,'โครงตั้ง ตัวที่ 2','2nd stud',OPT.stud,4),
+    slot('top',G.frame,'รางบน','Top track (รวมค้ำระหว่างโครง)',OPT.track,21),
+    slot('bottom',G.frame,'รางล่าง','Bottom track',OPT.track,21),
+    slot('l1',G.board,'แผ่นชั้นที่ 1','1st layer',OPT.board,48),
+    slot('l2',G.board,'แผ่นชั้นที่ 2','2nd layer',OPT.board,68),
+    slot('l3',G.board,'แผ่นชั้นที่ 3','3rd layer',OPT.board,null),
+    slot('strip',G.board,'แผ่นเสริม','Board strip',OPT.strip,null),
+    slot('strapdef',G.fix,'แผ่นเหล็กยึด (Deflection)','Fixing strap',OPT.strapdef,null),
+    slot('strapjoint',G.fix,'แผ่นเหล็กรอยต่อ','Fixing strap (jointing)',OPT.strapjoint,98),
+    slot('boltS',G.fix,'พุกเหล็ก (ท้องพื้นบน)','Expansion bolt (soffit)',OPT.bolt,102),
+    slot('boltF',G.fix,'พุกเหล็ก (พื้น)','Expansion bolt (floor)',OPT.bolt,102),
+    slot('scrIn',G.fix,'สกรูยึดแผ่น (ชั้นใน)','Drywall screw (inner)',OPT.screwIn,110),
+    slot('scrOut',G.fix,'สกรูยึดแผ่น (ชั้นนอก)','Drywall screw (outer)',OPT.screwOut,118),
+    slot('wafer',G.fix,'สกรูหัวเวเฟอร์','Wafer head screw',OPT.wafer,123),
+    slot('joint',G.joint,'ปูนฉาบรอยต่อ','Jointing plaster',OPT.joint,127),
+    slot('tape',G.joint,'เทปปิดรอยต่อ','Tape',OPT.tape,131),
+    slot('insul',G.ins,'ฉนวน','Insulation',OPT.insul,139),
+    slot('seal',G.ins,'ซีลแลนท์','Sealant',OPT.sealant,162),
+    slot('wptape',G.wet,'เทปกันซึม','Waterproof tape',[133],null),
+    slot('wp',G.wet,'วัสดุกันซึม','Waterproof',OPT.wp,null),
+    slot('brace',G.brace,'โครงค้ำแนวนอน','Face bracing',OPT.brace,null),
+  ]},
+  shaft:{ name:'Shaft Wall', defaults:{H:3,L:33.33,S:600,T:100,BR:0,E:5}, slots:[
+    slot('stud1',G.frame,'โครงตั้ง ตัวที่ 1','1st stud',OPT.studShaft,10),
+    slot('stud2',G.frame,'โครงตั้ง ตัวที่ 2','2nd stud',OPT.studShaft,null),
+    slot('top',G.frame,'รางบน','Top track',OPT.trackShaft,23),
+    slot('bottom',G.frame,'รางล่าง','Bottom track',OPT.trackShaft,23),
+    slot('fix',G.frame,'รางยึดแผ่นชาฟท์','Shaft fixing',OPT.fix,11),
+    slot('l1',G.board,'แผ่นชั้นที่ 1','1st layer',OPT.board,83),
+    slot('l2',G.board,'แผ่นชั้นที่ 2','2nd layer',OPT.board,70),
+    slot('l3',G.board,'แผ่นชั้นที่ 3','3rd layer',OPT.board,null),
+    slot('strip',G.board,'แผ่นเสริม','Board strip',OPT.strip,null),
+    slot('strapjoint',G.fix,'แผ่นเหล็กรอยต่อ','Fixing strap (jointing)',OPT.strapjoint,98),
+    slot('boltS',G.fix,'พุกเหล็ก (ท้องพื้นบน)','Expansion bolt (soffit)',OPT.bolt,102),
+    slot('boltF',G.fix,'พุกเหล็ก (พื้น)','Expansion bolt (floor)',OPT.bolt,102),
+    slot('scrIn',G.fix,'สกรูยึดแผ่น (ชั้นใน)','Drywall screw (inner)',OPT.screwIn,108,0.5),
+    slot('scrOut',G.fix,'สกรูยึดแผ่น (ชั้นนอก)','Drywall screw (outer)',OPT.screwOut,115,0.5),
+    slot('wafer',G.fix,'สกรูหัวเวเฟอร์','Wafer head screw',OPT.wafer,123),
+    slot('joint',G.joint,'ปูนฉาบรอยต่อ','Jointing plaster',OPT.joint,127,0.5),
+    slot('tape',G.joint,'เทปปิดรอยต่อ','Tape',OPT.tape,131,0.5),
+    slot('insul',G.ins,'ฉนวน','Insulation',OPT.insul,141),
+    slot('seal',G.ins,'ซีลแลนท์','Sealant',OPT.sealantShaft,165),
+    slot('wptape',G.wet,'เทปกันซึม','Waterproof tape',[133],133),
+    slot('wp',G.wet,'วัสดุกันซึม','Waterproof',OPT.wp,166),
+  ]},
+};
+/* the BOQ ShaftWall sheet halves these rows once more on top of the Data formula */
+SYSTEMS.shaft.slots.forEach(s=>{ if(['scrIn','scrOut','joint','tape'].includes(s.id)) s.mult = 0.5; });
+
+function unitOf(p){
+  switch(p.cat){
+    case 'stud': case 'track': case 'dc': case 'jtrack': case 'brace': return 'เส้น ('+(p.B/1000).toFixed(2)+' ม.)';
+    case 'board': return 'แผ่น';
+    case 'strip': return 'เส้น ('+(p.B/1000).toFixed(2)+' ม.)';
+    case 'strapdef': case 'strapjoint': return 'เส้น ('+(p.B/1000).toFixed(2)+' ม.)';
+    case 'bolt': return 'ตัว';
+    case 'screw': case 'wafer': return 'กล่อง';
+    case 'joint': return p.row===128 ? 'ถัง (4 กก.)' : 'ถุง (25 กก.)';
+    case 'tape': case 'wptape': return 'ม้วน';
+    case 'insul': return 'แพ็ค';
+    case 'sealant': case 'sealshaft': return 'หลอด';
+    case 'wp': return 'ถุง ('+p.kg+' กก.)';
+  }
+  return '';
+}
+</script>
+
+<script>
+/* ---------- State ---------- */
+const STORE_KEY = 'gypwall-takeoff-v1';
+function freshSys(key){
+  const d = SYSTEMS[key].defaults, slots = {};
+  SYSTEMS[key].slots.forEach(s=>{ slots[s.id] = {p:s.def, disc:0, e:null}; });
+  return {H:d.H, L:d.L, S:d.S, T:d.T, BR:d.BR, E:d.E, slots};
+}
+function freshState(){ return {sys:'single', round:false, hide:false, prices:{}, systems:{single:freshSys('single'),twin:freshSys('twin'),shaft:freshSys('shaft')}}; }
+let state = freshState();
+try{
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+  if(saved && saved.systems){
+    state = Object.assign(freshState(), saved);
+    for(const k of Object.keys(SYSTEMS)){
+      const f = freshSys(k), s = Object.assign(f, saved.systems[k]||{});
+      s.slots = Object.assign(f.slots, (saved.systems[k]||{}).slots||{});
+      state.systems[k] = s;
+    }
+  }
+}catch(e){}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => (isFinite(n)? n : 0).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtq = n => { if(!isFinite(n)) return '0'; return n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:4}); };
+const priceOf = row => (state.prices[row]!=null ? state.prices[row] : PROD[row].price);
+const cur = () => state.systems[state.sys];
+
+/* ---------- Build table ---------- */
+function buildTable(){
+  const sys = SYSTEMS[state.sys], tb = $('tbody'); tb.innerHTML = '';
+  let lastGroup = null;
+  sys.slots.forEach(s=>{
+    if(s.group!==lastGroup){
+      const g = document.createElement('tr'); g.className='grp'; g.dataset.group = s.group;
+      g.innerHTML = '<td colspan="11">'+s.group+'</td>'; tb.appendChild(g); lastGroup = s.group;
+    }
+    const tr = document.createElement('tr'); tr.dataset.slot = s.id; tr.dataset.group = s.group;
+    const opts = ['<option value="">— ไม่ใช้ —</option>'].concat(s.opts.map(r=>'<option value="'+r+'">'+PROD[r].name+'</option>')).join('');
+    tr.innerHTML =
+      '<td class="slot">'+s.th+'<small>'+s.en+'</small></td>'+
+      '<td class="prod"><select id="sel-'+s.id+'" aria-label="'+s.th+'">'+opts+'</select><small class="sku"></small></td>'+
+      '<td class="r w"><input type="number" id="w-'+s.id+'" step="0.5" min="0" aria-label="เผื่อ % '+s.th+'"></td>'+
+      '<td class="q amt"></td><td class="order"></td><td class="unit"></td><td class="q per"></td><td class="q wt"></td>'+
+      '<td class="r p"><input type="number" id="p-'+s.id+'" step="0.01" min="0" aria-label="ราคาต่อหน่วย '+s.th+'"></td>'+
+      '<td class="r d"><input type="number" id="d-'+s.id+'" step="0.5" min="0" max="100" aria-label="ส่วนลด % '+s.th+'"></td>'+
+      '<td class="money tot"></td>';
+    tb.appendChild(tr);
+    const st = cur().slots[s.id];
+    const sel = tr.querySelector('select'); sel.value = st.p==null ? '' : String(st.p);
+    sel.addEventListener('change',()=>{ st.p = sel.value==='' ? null : Number(sel.value); recalc(); });
+    const w = tr.querySelector('#w-'+s.id);
+    w.addEventListener('input',()=>{ st.e = w.value==='' ? null : Number(w.value); recalc(); });
+    const p = tr.querySelector('#p-'+s.id);
+    p.addEventListener('input',()=>{ if(st.p==null) return; const v = p.value===''? null : Number(p.value); if(v==null || v===PROD[st.p].price) delete state.prices[st.p]; else state.prices[st.p]=v; recalc(true); });
+    const d = tr.querySelector('#d-'+s.id);
+    d.addEventListener('input',()=>{ st.disc = d.value==='' ? 0 : Number(d.value); recalc(true); });
+  });
+}
+
+let lastRows = [];
+function recalc(skipPriceField){
+  const c = cur(), sys = SYSTEMS[state.sys];
+  const P = {H:+c.H||0, L:+c.L||0, S:+c.S||0, T:+c.T||0, BR:+c.BR||0};
+  const area = P.H*P.L, gE = (+c.E||0)/100;
+  let totW = 0, totP = 0; lastRows = [];
+  sys.slots.forEach(s=>{
+    const tr = document.querySelector('tr[data-slot="'+s.id+'"]'); if(!tr) return;
+    const st = c.slots[s.id], prod = st.p!=null ? PROD[st.p] : null;
+    const wIn = tr.querySelector('#w-'+s.id), pIn = tr.querySelector('#p-'+s.id), dIn = tr.querySelector('#d-'+s.id);
+    wIn.placeholder = String(c.E); if(document.activeElement!==wIn) wIn.value = st.e==null ? '' : st.e;
+    wIn.classList.toggle('over', st.e!=null);
+    if(document.activeElement!==dIn) dIn.value = st.disc ? st.disc : '';
+    tr.classList.toggle('off', !prod);
+    tr.hidden = state.hide && !prod;
+    if(!prod){
+      tr.querySelector('.sku').textContent=''; tr.querySelector('.amt').textContent='–'; tr.querySelector('.order').textContent='';
+      tr.querySelector('.unit').textContent=''; tr.querySelector('.per').textContent=''; tr.querySelector('.wt').textContent='';
+      tr.querySelector('.tot').textContent=''; pIn.value=''; pIn.disabled=true; wIn.disabled=true; dIn.disabled=true; return;
+    }
+    pIn.disabled=false; wIn.disabled=false; dIn.disabled=false;
+    const e = st.e==null ? gE : st.e/100;
+    let q = qty(st.p, state.sys, P, e) * (s.mult||1);
+    q = Math.round(q*1e6)/1e6;
+    const order = Math.ceil(q - 1e-9);
+    const price = priceOf(st.p), disc = (st.disc||0)/100;
+    const basis = state.round ? order : q;
+    const total = (price - price*disc) * basis;
+    const wt = q * prod.kg;
+    totW += wt; totP += total;
+    tr.querySelector('.sku').textContent = prod.sku ? 'SKU '+prod.sku : '';
+    tr.querySelector('.amt').textContent = fmtq(q);
+    tr.querySelector('.order').textContent = order.toLocaleString('th-TH');
+    tr.querySelector('.unit').textContent = unitOf(prod);
+    tr.querySelector('.per').textContent = area>0 ? fmtq(Math.round(q/area*1e4)/1e4) : '–';
+    tr.querySelector('.wt').textContent = wt ? fmt(wt) : '–';
+    tr.querySelector('.tot').textContent = fmt(total);
+    if(!skipPriceField || document.activeElement!==pIn) pIn.value = price;
+    lastRows.push({slot:s.th, name:prod.name, sku:prod.sku, e:(e*100), q, order, unit:unitOf(prod), per: area>0? q/area : 0, wt, price, disc:st.disc||0, total});
+  });
+  // group rows: hide when all items hidden
+  document.querySelectorAll('tr.grp').forEach(g=>{
+    const rows=[...document.querySelectorAll('tr[data-slot][data-group="'+g.dataset.group+'"]')];
+    g.hidden = rows.every(r=>r.hidden);
+  });
+  $('f-weight').textContent = fmt(totW);
+  $('f-total').textContent = fmt(totP);
+  $('k-area').textContent = fmt(area)+' ตร.ม.';
+  $('k-total').textContent = fmt(totP);
+  $('k-psqm').textContent = area>0 ? fmt(totP/area)+' ฿' : '–';
+  $('k-wsqm').textContent = area>0 ? fmt(totW/area)+' กก.' : '–';
+  lastTotals = {area,totW,totP};
+  drawElev(P);
+  save();
+}
+let lastTotals = {};
+
+/* ---------- Inputs ---------- */
+function syncInputs(){
+  const c = cur();
+  const set = (id,v)=>{ const el=$(id); if(document.activeElement!==el) el.value = v; };
+  set('in-H', c.H); set('in-L', +(+c.L).toFixed(2)); set('in-A', +(c.H*c.L).toFixed(2));
+  set('in-S', c.S); set('in-T', c.T); set('in-BR', c.BR); set('in-E', c.E);
+  $('row-T').hidden = state.sys!=='twin';
+  $('row-BR').hidden = state.sys==='shaft';
+  document.querySelectorAll('.chip').forEach(ch=>ch.setAttribute('aria-pressed', String(+ch.dataset.v===+c.E)));
+  $('opt-round').checked = state.round; $('opt-hide').checked = state.hide;
+}
+function bindNum(id,key,after){
+  $(id).addEventListener('input',e=>{ const v = e.target.value===''? 0 : Number(e.target.value); cur()[key]=v; if(after) after(); syncInputs(); recalc(); });
+}
+bindNum('in-H','H'); bindNum('in-L','L'); bindNum('in-S','S'); bindNum('in-T','T'); bindNum('in-BR','BR'); bindNum('in-E','E');
+$('in-A').addEventListener('input',e=>{ const a = Number(e.target.value)||0, c=cur(); if(c.H>0){ c.L = a/c.H; } syncInputs(); recalc(); });
+[0,3,5,7,10,15].forEach(v=>{
+  const b=document.createElement('button'); b.type='button'; b.className='chip'; b.dataset.v=v; b.textContent=v+'%';
+  b.addEventListener('click',()=>{ cur().E=v; syncInputs(); recalc(); }); $('chips').appendChild(b);
+});
+$('opt-round').addEventListener('change',e=>{ state.round=e.target.checked; recalc(); });
+$('opt-hide').addEventListener('change',e=>{ state.hide=e.target.checked; recalc(); });
+
+let resetArmed = false, resetTimer;
+$('btn-reset').addEventListener('click',()=>{
+  const b=$('btn-reset');
+  if(!resetArmed){ resetArmed=true; b.textContent='กดอีกครั้งเพื่อยืนยัน'; clearTimeout(resetTimer); resetTimer=setTimeout(()=>{resetArmed=false;b.textContent='คืนค่าเริ่มต้น';},3000); return; }
+  resetArmed=false; b.textContent='คืนค่าเริ่มต้น';
+  state.systems[state.sys] = freshSys(state.sys);
+  SYSTEMS[state.sys].slots.forEach(s=>{ if(s.def!=null) delete state.prices[s.def]; });
+  buildTable(); syncInputs(); recalc(); toast('คืนค่าเริ่มต้นของ '+SYSTEMS[state.sys].name+' แล้ว');
+});
+
+function tsv(){
+  const c=cur();
+  const head = ['รายการ','สินค้า','SKU','เผื่อ %','จำนวนตามสูตร','สั่งซื้อ','หน่วย','ต่อ ตร.ม.','น้ำหนัก (กก.)','ราคา/หน่วย','ส่วนลด %','รวม (บาท)'];
+  const lines = [
+    'GypWall Take-off — '+SYSTEMS[state.sys].name,
+    'สูง '+c.H+' ม. × ยาว '+(+c.L).toFixed(2)+' ม. = '+lastTotals.area.toFixed(2)+' ตร.ม. | ระยะโครง '+c.S+' มม. | เผื่อ '+c.E+'%',
+    head.join('\t')
+  ];
+  lastRows.forEach(r=>lines.push([r.slot,r.name,r.sku,r.e,r.q,r.order,r.unit,r.per.toFixed(4),r.wt.toFixed(2),r.price,r.disc,r.total.toFixed(2)].join('\t')));
+  lines.push(['รวม','','','','','','','',lastTotals.totW.toFixed(2),'','',lastTotals.totP.toFixed(2)].join('\t'));
+  if(lastTotals.area>0) lines.push(['ราคาต่อ ตร.ม.','','','','','','','','','','',(lastTotals.totP/lastTotals.area).toFixed(2)].join('\t'));
+  return lines.join('\n');
+}
+$('btn-copy').addEventListener('click',()=>{
+  const text = tsv(), box=$('copybox');
+  const fallback = ()=>{ box.hidden=false; box.value=text; box.focus(); box.select(); toast('เลือกข้อความไว้แล้ว กด Ctrl+C / คัดลอก ได้เลย'); };
+  try{
+    navigator.clipboard.writeText(text).then(()=>{ box.hidden=true; toast('คัดลอกแล้ว วางใน Excel หรือ LINE ได้เลย'); }, fallback);
+  }catch(e){ fallback(); }
+});
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ---------- Tabs ---------- */
+function setSys(k){
+  state.sys=k;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.sys===k)));
+  $('copybox').hidden=true;
+  buildTable(); syncInputs(); recalc();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setSys(b.dataset.sys)));
+
+/* ---------- Wall elevation ---------- */
+function drawElev(P){
+  const svg=$('elev'), W=300, Hh=130, pad=14;
+  const css=getComputedStyle(document.documentElement);
+  const ink=css.getPropertyValue('--muted').trim(), acc=css.getPropertyValue('--accent').trim(), line=css.getPropertyValue('--line').trim();
+  if(!(P.H>0 && P.L>0 && P.S>0)){ svg.innerHTML=''; $('elev-cap').textContent='ใส่ความสูง ความยาว และระยะโครงเพื่อดูรูปด้าน'; return; }
+  const maxW=W-pad*2, maxH=Hh-pad*2-10;
+  const sc=Math.min(maxW/P.L, maxH/P.H), w=P.L*sc, h=P.H*sc, x0=(W-w)/2, y0=pad;
+  const n=Math.floor(P.L*1000/P.S)+1;
+  let s='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="none" stroke="'+line+'" stroke-width="1"/>';
+  const step = n>120 ? Math.ceil(n/120) : 1;
+  for(let i=0;i<n;i+=step){ const x=x0+i*P.S/1000*sc; s+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+h)+'" stroke="'+acc+'" stroke-width="'+(n>60?0.6:1)+'" stroke-opacity=".75"/>'; }
+  s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+w)+'" y2="'+y0+'" stroke="'+acc+'" stroke-width="2.5"/>';
+  s+='<line x1="'+x0+'" y1="'+(y0+h)+'" x2="'+(x0+w)+'" y2="'+(y0+h)+'" stroke="'+acc+'" stroke-width="2.5"/>';
+  s+='<text x="'+(W/2)+'" y="'+(Hh-4)+'" fill="'+ink+'" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">L '+P.L.toFixed(2)+' m</text>';
+  s+='<text x="'+(x0+4)+'" y="'+(y0+12)+'" fill="'+ink+'" font-size="10" text-anchor="start" font-family="IBM Plex Mono, monospace">H '+P.H+'</text>';
+  svg.innerHTML=s;
+  $('elev-cap').textContent='โครงตั้งประมาณ '+n.toLocaleString('th-TH')+' แนว ที่ระยะ '+P.S+' มม.'+(step>1?' (แสดงย่อ)':'');
+}
+
+setSys(state.sys);
+</script>
+
+</body></html>
