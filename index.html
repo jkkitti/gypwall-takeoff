@@ -108,7 +108,7 @@ td.q{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:righ
 td.order{font:600 14px var(--f-mono);text-align:right;color:var(--accent)}
 td.money{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:500}
 td.unit{color:var(--muted);white-space:nowrap;font-size:12px}
-.w input.over{border-color:var(--waste);background:var(--waste-soft)}
+.w input.over,.d input.over{border-color:var(--waste);background:var(--waste-soft)}
 tfoot td{font-weight:600;border-bottom:0;background:var(--sunk)}
 .notes{padding:12px 16px;color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:4px}
 .notes p{margin:0;max-width:110ch}
@@ -143,7 +143,8 @@ body{padding-left:0;padding-right:0;padding-top:0}
 .result .big::before{content:"฿";font-size:.58em;margin-right:6px;color:var(--muted);vertical-align:.12em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .stats span{display:block;font-size:11px;color:var(--muted)}
-.stats b{font:600 15px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats div{min-width:0}
+.stats b{font:600 15px var(--f-mono);font-variant-numeric:tabular-nums;display:block;overflow-wrap:anywhere}
 .panel{border-radius:14px;border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.05)}
 .inputs{padding:20px;gap:16px}
 .sec-title{font:600 14px var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink)}
@@ -201,7 +202,10 @@ tfoot td{background:var(--sunk);font-size:14px;padding-block:12px}
   .hero p{font-size:13px;margin-bottom:12px}
   .hero .tabs{display:flex}
   .result{padding:14px 16px}
-  .stats b{font-size:13px}
+  .stats{grid-template-columns:minmax(0,1fr);gap:8px}
+  .stats div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .stats span{display:inline;font-size:13px}
+  .stats b{display:inline;font-size:15px;white-space:nowrap;text-align:right}
   .body-in{padding-top:14px}
   .tabs{width:100%} .tabs button{flex:1;padding:12px 8px;min-height:44px}
   input[type=number],select{font-size:16px;min-height:44px}
@@ -385,14 +389,14 @@ const RAW = [
  [48,'board','DuraLine 13mm 1200x2400',2400,1200,13,33.99,495,'100020021300001'],
  [49,'board','All-in Wall 16mm 1200x2400',2400,1200,16,41.18,532,'100020021600001'],
  [52,'board','Habito 12.5mm 1200x2400',2400,1200,12.5,35.4,804,'100170020000002'],
- [57,'board','Glasroc H 12.5mm 1200x2400',2400,1200,12.5,32.135,765,'110110020000002'],
+ [57,'board','Glasroc H 12.5mm 1200x2400',2400,1200,12.5,32.135,765,'100180020000001'],
  [59,'board','Glasroc X 9mm 1200x2400',2400,1200,9,20.42,780,'100180020100002'],
- [58,'board','Glasroc X 12.5mm 1200x2400',2400,1200,12.5,32.135,835,'100120020100001'],
+ [58,'board','Glasroc X 12.5mm 1200x2400',2400,1200,12.5,32.135,835,'100180020100001'],
  [72,'board','X-Ray 12.5mm 600x2400',2400,600,12.5,25.85,2050,'110180020000001'],
  [78,'board','ThermaLine 29mm 1200x2400',2400,1200,29,20.9,1050,'100090020000018'],
  [77,'board','ThermaLine 44mm 1200x2400',2400,1200,44,21.5,1490,'100090020000017'],
- [76,'board','ThermaLine 59mm 1200x2400',2400,1200,59,22.2,1990,'100090020000004'],
- [81,'board','ThermaLine MR 29mm 1200x2400',2400,1200,29,22.48,1210,'100090020000008'],
+ [76,'board','ThermaLine 59mm 1200x2400',2400,1200,59,22.2,1990,'100090020000016'],
+ [81,'board','ThermaLine MR 29mm 1200x2400',2400,1200,29,22.48,1210,'100090020000020'],
  [80,'board','ThermaLine MR 59mm 1200x2400',2400,1200,59,23.78,2290,'100090020000019'],
  /* Fixings */
  [102,'bolt','Expansion bolt 6mm',33,null,null,0.007,2,'520080070000001'],
@@ -437,6 +441,8 @@ const RAW = [
  [176,'brace','U-Track 76T50',3000,76,null,1.6,130,'520010020000003'],
  [177,'brace','U-Track 94T50',3000,94,null,1.8,145,'520010020000004'],
 ];
+/* default discount % per product, from TGP Discount Group list (Weber: net price, 0%) */
+const DISC = {"4":28,"5":28,"6":28,"7":28,"8":28,"21":28,"22":28,"23":28,"24":28,"29":28,"40":58,"41":58,"44":52,"47":43.5,"61":58,"62":58,"63":58,"54":45,"68":49.5,"65":49.5,"70":49.5,"67":49.5,"69":49.5,"48":50.5,"49":50.5,"52":43.5,"57":23.5,"59":23.5,"58":23.5,"72":13.5,"78":27.5,"77":27.5,"76":27.5,"81":27.5,"80":27.5,"102":13,"107":13,"108":13,"109":13,"111":13,"115":13,"116":13,"117":13,"118":13,"119":13,"123":13,"127":19,"126":19,"129":19,"130":19,"128":0,"131":2,"134":3,"135":8,"136":8,"133":0,"141":21,"144":21,"147":21,"153":21,"156":21,"161":0,"162":0,"163":0,"166":0,"167":0,"168":0,"169":0,"174":28,"175":28,"176":28,"177":28};
 const PROD = {};
 RAW.forEach(([row,cat,name,B,C,D,kg,price,sku])=>{PROD[row]={row,cat,name,B,C,D,kg:kg||0,price:price||0,sku:sku||''};});
 
@@ -592,16 +598,20 @@ function unitOf(p){
 const STORE_KEY = 'gypwall-takeoff-v2';
 function freshSys(key){
   const d = SYSTEMS[key].defaults, slots = {};
-  SYSTEMS[key].slots.forEach(s=>{ slots[s.id] = {p:s.def, disc:0, e:null}; });
+  SYSTEMS[key].slots.forEach(s=>{ slots[s.id] = {p:s.def, disc:null, e:null}; });
   return {H:d.H, L:d.L, S:d.S, T:d.T, BR:d.BR, E:d.E, slots};
 }
-function freshState(){ return {ver:3, sys:'single', round:true, hide:false, prices:{}, systems:{single:freshSys('single'),twin:freshSys('twin')}}; }
+function freshState(){ return {ver:4, sys:'single', round:true, hide:false, prices:{}, systems:{single:freshSys('single'),twin:freshSys('twin')}}; }
 let state = freshState();
 try{
   const saved = JSON.parse(localStorage.getItem(STORE_KEY)||'null');
   if(saved && saved.systems){
     state = Object.assign(freshState(), saved);
-    if(saved.ver!==3){ state.round = true; state.ver = 3; }
+    if(!(saved.ver>=3)) state.round = true;
+    if(!(saved.ver>=4)){ /* older saves stored 0 for 'no discount': switch them to the default list discount */
+      for(const k in (saved.systems||{})) for(const id in (saved.systems[k].slots||{})){ const sl=saved.systems[k].slots[id]; if(sl && !sl.disc) sl.disc = null; }
+    }
+    state.ver = 4;
     for(const k of Object.keys(SYSTEMS)){
       const f = freshSys(k), fs = f.slots, s = Object.assign(f, saved.systems[k]||{});
       s.slots = Object.assign(fs, (saved.systems[k]||{}).slots||{});
@@ -620,6 +630,7 @@ const fmt = (n,d=2) => (isFinite(n)? n : 0).toLocaleString('th-TH',{minimumFract
 const fmtq = n => { if(!isFinite(n)) return '0'; return n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:4}); };
 const priceOf = row => (state.prices[row]!=null ? state.prices[row] : PROD[row].price);
 const cur = () => state.systems[state.sys];
+const discOf = st => (st && st.p!=null) ? (st.disc!=null ? st.disc : (DISC[st.p]||0)) : 0;
 
 /* ---------- Build table ---------- */
 function buildTable(){
@@ -641,21 +652,22 @@ function buildTable(){
       '<td class="r d" data-l="ส่วนลด %"><input type="number" inputmode="decimal" id="d-'+s.id+'" step="0.5" min="0" max="100" aria-label="ส่วนลด % '+s.th+'"></td>'+
       '<td class="money tot" data-l="รวม (บาท)"></td>';
     tb.appendChild(tr);
-    const st = cur().slots[s.id] || (cur().slots[s.id] = {p:s.def, disc:0, e:null});
+    const st = cur().slots[s.id] || (cur().slots[s.id] = {p:s.def, disc:null, e:null});
     const sel = tr.querySelector('select'); sel.value = st.p==null ? '' : String(st.p);
     sel.addEventListener('change',()=>{
       st.p = sel.value==='' ? null : Number(sel.value);
+      st.disc = null; /* new product: use its list discount */
       if(s.id==='top'){ /* top and bottom track are always the same size */
         const bs = cur().slots.bottom, bsel = $('sel-bottom');
-        if(bs && bsel){ bs.p = st.p; bsel.value = sel.value; }
+        if(bs && bsel){ bs.p = st.p; bs.disc = null; bsel.value = sel.value; }
       }
       if(s.id==='stud1'){ /* Twin Frame: second stud row is the same size as the first */
         const s2 = cur().slots.stud2, s2sel = $('sel-stud2');
-        if(s2 && s2sel){ s2.p = st.p; s2sel.value = sel.value; }
+        if(s2 && s2sel){ s2.p = st.p; s2.disc = null; s2sel.value = sel.value; }
       }
       if(s.id==='stud1' && st.p!=null && STUD_TRACK[st.p]){ /* pick the matching U-Track for top and bottom */
         const t = STUD_TRACK[st.p];
-        ['top','bottom'].forEach(id=>{ const ts = cur().slots[id], tsel = $('sel-'+id); if(ts && tsel){ ts.p = t; tsel.value = String(t); } });
+        ['top','bottom'].forEach(id=>{ const ts = cur().slots[id], tsel = $('sel-'+id); if(ts && tsel){ ts.p = t; ts.disc = null; tsel.value = String(t); } });
         toast('เปลี่ยนรางบน/ล่างเป็น '+PROD[t].name+' ให้แล้ว');
       }
       recalc();
@@ -665,7 +677,7 @@ function buildTable(){
     const p = tr.querySelector('#p-'+s.id);
     p.addEventListener('input',()=>{ if(st.p==null) return; const v = p.value===''? null : Number(p.value); if(v==null || v===PROD[st.p].price) delete state.prices[st.p]; else state.prices[st.p]=v; recalc(true); });
     const d = tr.querySelector('#d-'+s.id);
-    d.addEventListener('input',()=>{ st.disc = d.value==='' ? 0 : Number(d.value); recalc(true); });
+    d.addEventListener('input',()=>{ st.disc = d.value==='' ? null : Number(d.value); recalc(true); });
   });
 }
 
@@ -681,7 +693,9 @@ function recalc(skipPriceField){
     const wIn = tr.querySelector('#w-'+s.id), pIn = tr.querySelector('#p-'+s.id), dIn = tr.querySelector('#d-'+s.id);
     wIn.placeholder = String(c.E); if(document.activeElement!==wIn) wIn.value = st.e==null ? '' : st.e;
     wIn.classList.toggle('over', st.e!=null);
-    if(document.activeElement!==dIn) dIn.value = st.disc ? st.disc : '';
+    const dEff = discOf(st);
+    if(document.activeElement!==dIn) dIn.value = st.p!=null ? dEff : '';
+    dIn.classList.toggle('over', st.disc!=null && st.disc!==(DISC[st.p]||0));
     tr.classList.toggle('off', !prod);
     tr.hidden = state.hide && !prod;
     if(!prod){
@@ -694,7 +708,7 @@ function recalc(skipPriceField){
     let q = qty(st.p, state.sys, P, e) * (s.mult||1);
     q = Math.round(q*1e6)/1e6;
     const order = Math.ceil(q - 1e-9);
-    const price = priceOf(st.p), disc = (st.disc||0)/100;
+    const price = priceOf(st.p), disc = dEff/100;
     const basis = state.round ? order : q;
     const total = (price - price*disc) * basis;
     const wt = q * prod.kg;
@@ -707,7 +721,7 @@ function recalc(skipPriceField){
     tr.querySelector('.wt').textContent = wt ? fmt(wt) : '–';
     tr.querySelector('.tot').textContent = fmt(total);
     if(!skipPriceField || document.activeElement!==pIn) pIn.value = price;
-    lastRows.push({slot:s.th, name:prod.name, sku:prod.sku, e:(e*100), q, order, unit:unitOf(prod), per: area>0? q/area : 0, wt, price, disc:st.disc||0, total});
+    lastRows.push({slot:s.th, name:prod.name, sku:prod.sku, e:(e*100), q, order, unit:unitOf(prod), per: area>0? q/area : 0, wt, price, disc:dEff, total});
   });
   // group rows: hide when all items hidden
   document.querySelectorAll('tr.grp').forEach(g=>{
